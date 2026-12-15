@@ -166,8 +166,22 @@ footer {
     margin-top: auto;
 }
 
+.section-home h1 {
+    font-size: 24px;
+}
+
+.titolo-pagina {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 40px 0;
+    box-sizing: border-box;
+}
+
 @media (max-width: 700px) {
 
+   .titolo-pagina {
+        padding: 20px 20px 0;
+    }
     header {
         flex-direction: column;
         align-items: center;
