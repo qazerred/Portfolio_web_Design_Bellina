@@ -7,7 +7,7 @@
     var PRONTE = [
         ["Chi è Aaron?", "Aaron frequenta il corso di Nuove Tecnologie dell'Arte all'Accademia di Belle Arti di Catania. Crea bot e assistenti con l'intelligenza artificiale.", "aboutme.html", "Vai ad About Me"],
         ["Che progetti ha fatto?", "Sei progetti: un receptionist per B&B, Silvano per due escape room, un bot per Amazon, l'app Quiete, me e un'agenzia di bot.", "progetti.html", "Guarda i progetti"],
-        ["Chi sei tu?", "Sono Vice, un personaggio 3D con uno scheletro che mi fa muovere, occhi e bocca compresi. Aaron mi ha creato per non mostrare la faccia nei suoi video.", "progetto5.html", "Scopri Vice"],
+        ["Chi sei tu?", "Sono Vice, un personaggio 3D con uno scheletro che mi fa muovere, occhi e bocca compresi. Mi ha creato Aaron per presentare i suoi progetti.", "progetto5.html", "Scopri Vice"],
         ["Come lo contatto?", "Trovi email, telefono e Instagram di Aaron nella pagina Contatti.", "contatti.html", "Vai ai contatti"]
     ];
 
