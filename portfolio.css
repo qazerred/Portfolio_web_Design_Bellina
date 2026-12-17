@@ -177,12 +177,6 @@ footer {
     box-sizing: border-box;
 }
 
-.gallery .icona {
-    object-fit: contain;
-    padding: 15px;
-    box-sizing: border-box;
-}
-
 @media (max-width: 700px) {
 
    .titolo-pagina {
