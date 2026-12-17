@@ -7,7 +7,7 @@
     var PRONTE = [
         ["Chi è Aaron?", "Aaron frequenta il corso di Nuove Tecnologie dell'Arte all'Accademia di Belle Arti di Catania. Crea bot e assistenti con l'intelligenza artificiale.", "aboutme.html", "Vai ad About Me"],
         ["Che progetti ha fatto?", "Sei progetti: un receptionist per B&B, Silvano per due escape room, un bot per Amazon, l'app Quiete, me e un'agenzia di bot.", "progetti.html", "Guarda i progetti"],
-        ["Chi sei tu?", "Sono Vice, un personaggio 3D con la sciarpa che si muove come una bocca. Aaron mi ha creato per non mostrare la faccia nei suoi video.", "progetto5.html", "Scopri Vice"],
+        ["Chi sei tu?", "Sono Vice, un personaggio 3D con uno scheletro che mi fa muovere, occhi e bocca compresi. Aaron mi ha creato per non mostrare la faccia nei suoi video.", "progetto5.html", "Scopri Vice"],
         ["Come lo contatto?", "Trovi email, telefono e Instagram di Aaron nella pagina Contatti.", "contatti.html", "Vai ai contatti"]
     ];
 
@@ -20,21 +20,23 @@
     };
 
     var attiva = INDIRIZZO !== "" && CHIAVE_ANTIBOT !== "";
+    var ATTESA = "Vice sta scrivendo...";
     var storia = [];
     var occupato = false;
 
     var stile = document.createElement("style");
     stile.textContent = `
-    .vice-bottone { position: fixed; right: 20px; bottom: 20px; z-index: 200; width: 68px; height: 68px; padding: 0; border: 3px solid #9D8BFF; border-radius: 50%; background: #1E1A3A; cursor: pointer; overflow: hidden; }
-    .vice-bottone img, .vice-testa img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .vice-bottone { position: fixed; right: 20px; bottom: 20px; z-index: 200; width: 84px; height: 84px; padding: 0; border: 3px solid #9D8BFF; border-radius: 50%; background: #1E1A3A; cursor: pointer; overflow: hidden; }
+    .vice-busto { display: block; background: url("vice-busto.webp") 0 0 / 400% 100% no-repeat; }
+    .vice-bottone .vice-busto { width: 104px; height: 104px; margin: 0 0 -26px -13px; }
     .vice-bottone:hover { border-color: #F3F1FF; }
-    .vice-finestra { position: fixed; right: 20px; bottom: 100px; z-index: 200; width: 350px; height: 500px; max-height: calc(100vh - 120px); display: flex; flex-direction: column; box-sizing: border-box; background: #15122A; color: #F3F1FF; border: 2px solid #9D8BFF; border-radius: 4px; overflow: hidden; font-family: Georgia, serif; font-size: 16px; line-height: 1.4; text-align: left; }
+    .vice-finestra { position: fixed; right: 20px; bottom: 116px; z-index: 200; width: 350px; height: 580px; max-height: calc(100vh - 136px); display: flex; flex-direction: column; box-sizing: border-box; background: #15122A; color: #F3F1FF; border: 2px solid #9D8BFF; border-radius: 4px; overflow: hidden; font-family: Georgia, serif; font-size: 16px; line-height: 1.4; text-align: left; }
     .vice-finestra[hidden] { display: none; }
     .vice-finestra button, .vice-finestra input { font-family: inherit; font-size: 16px; }
-    .vice-testa { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 2px solid #2D2850; }
-    .vice-testa div { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #1E1A3A; }
-    .vice-testa strong { flex: 1; font-size: 18px; }
-    .vice-chiudi { width: 40px; height: 40px; border: 0; background: none; color: #F3F1FF; cursor: pointer; }
+    .vice-testa { position: relative; flex: none; height: 170px; overflow: hidden; background: #1E1A3A; border-bottom: 2px solid #2D2850; }
+    .vice-testa .vice-busto { width: 190px; height: 190px; margin: 4px auto 0; }
+    .vice-testa strong { position: absolute; left: 14px; top: 12px; font-size: 20px; }
+    .vice-chiudi { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border: 0; background: none; color: #F3F1FF; cursor: pointer; }
     .vice-messaggi { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .vice-msg { max-width: 85%; padding: 9px 12px; border-radius: 4px; background: #1E1A3A; white-space: pre-wrap; overflow-wrap: anywhere; align-self: flex-start; box-sizing: border-box; }
     .vice-msg a { display: block; margin-top: 6px; }
@@ -50,8 +52,12 @@
     .vice-antibot:not(:empty) { padding: 0 12px; }
     .vice-bottone:focus-visible, .vice-finestra :focus-visible { outline: 3px solid #F3F1FF; outline-offset: 2px; }
     @media (max-width: 700px) {
-        .vice-finestra { right: 10px; left: 10px; width: auto; bottom: 94px; max-height: calc(100dvh - 110px); }
+        .vice-finestra { right: 10px; left: 10px; width: auto; bottom: 108px; max-height: calc(100dvh - 120px); }
         .vice-bottone { right: 14px; bottom: 14px; }
+    }
+    @media (max-height: 640px) {
+        .vice-testa { height: 110px; }
+        .vice-testa .vice-busto { width: 130px; height: 130px; }
     }`;
     document.head.appendChild(stile);
 
@@ -61,18 +67,43 @@
         if (testo) e.textContent = testo; // sempre testo, mai codice HTML
         return e;
     }
-    function faccia() {
-        var i = crea("img");
-        i.src = "img/vice-mini3d.png";
-        i.alt = "";
-        return i;
+
+    // Il mezzo busto: un'immagine con 4 espressioni affiancate.
+    var FERMO = 0, OCCHI_CHIUSI = 1, BOCCA_POCO = 2, BOCCA_APERTA = 3;
+    var busti = [], parla = null;
+    var muoviti = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function busto() {
+        var b = crea("span", "vice-busto");
+        b.setAttribute("aria-hidden", "true");
+        busti.push(b);
+        return b;
     }
+    function espressione(n) {
+        busti.forEach(function (b) { b.style.backgroundPosition = (n * 100 / 3) + "% 0"; });
+    }
+    function sbatti() {
+        if (!parla) {
+            espressione(OCCHI_CHIUSI);
+            setTimeout(function () { if (!parla) espressione(FERMO); }, 130);
+        }
+        setTimeout(sbatti, 2500 + Math.random() * 3000);
+    }
+    function muoviBocca(testo) {
+        if (!muoviti) return;
+        clearInterval(parla);
+        var giri = Math.min(45, Math.ceil(testo.length / 3)), bocche = [BOCCA_POCO, BOCCA_APERTA, BOCCA_POCO, FERMO];
+        parla = setInterval(function () {
+            if (giri-- <= 0) { clearInterval(parla); parla = null; espressione(FERMO); return; }
+            espressione(bocche[Math.floor(Math.random() * bocche.length)]);
+        }, 110);
+    }
+    if (muoviti) setTimeout(sbatti, 2000);
 
     var bottone = crea("button", "vice-bottone");
     bottone.type = "button";
     bottone.setAttribute("aria-label", "Parla con Vice");
     bottone.setAttribute("aria-expanded", "false");
-    bottone.appendChild(faccia());
+    bottone.appendChild(busto());
 
     var finestra = crea("div", "vice-finestra");
     finestra.hidden = true;
@@ -80,12 +111,10 @@
     finestra.setAttribute("aria-label", "Chat con Vice");
 
     var testa = crea("div", "vice-testa");
-    var cerchio = crea("div");
-    cerchio.appendChild(faccia());
     var chiudi = crea("button", "vice-chiudi", "✕");
     chiudi.type = "button";
     chiudi.setAttribute("aria-label", "Chiudi la chat");
-    testa.append(cerchio, crea("strong", "", "Vice"), chiudi);
+    testa.append(busto(), crea("strong", "", "Vice"), chiudi);
 
     var messaggi = crea("div", "vice-messaggi");
     messaggi.setAttribute("role", "log");
@@ -130,6 +159,7 @@
         }
         messaggi.appendChild(m);
         messaggi.scrollTop = messaggi.scrollHeight;
+        if (!mio && testo !== ATTESA) muoviBocca(testo);
         return m;
     }
 
@@ -204,7 +234,7 @@
         occupato = invia.disabled = true;
         campo.value = "";
         scrivi(domanda, true);
-        var punti = scrivi("Vice sta scrivendo...");
+        var punti = scrivi(ATTESA);
         try {
             var risposta = await chiedi(domanda);
             punti.remove();
